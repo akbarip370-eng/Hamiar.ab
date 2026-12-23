@@ -1,15 +1,17 @@
+
 name: Build Hamyar AB APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'hamyar-ab-source.zip'
+      - 'hamyar-ab-source-3.zip'
       - '.github/workflows/build-apk.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,12 +30,13 @@ jobs:
       - name: Unpack HTML
         run: |
           mkdir -p app/src/main/assets
-          unzip -o hamyar-ab-source.zip -d extracted
+          unzip -o hamyar-ab-source-3.zip -d extracted
           cp extracted/hamyar-ab.html app/src/main/assets/index.html
 
       - name: Create Android project
         run: |
           mkdir -p app/src/main/java/com/hamyarab/app
+
           cat > settings.gradle <<'EOF'
           pluginManagement {
               repositories {
@@ -52,11 +55,13 @@ jobs:
           rootProject.name = "HamyarAB"
           include(":app")
           EOF
+
           cat > build.gradle <<'EOF'
           plugins {
               id 'com.android.application' version '8.7.3' apply false
           }
           EOF
+
           cat > app/build.gradle <<'EOF'
           plugins {
               id 'com.android.application'
@@ -73,25 +78,33 @@ jobs:
               }
           }
           EOF
+
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <application android:theme="@android:style/Theme.Material.Light.NoActionBar"
-                  android:label="همیار آب" android:hardwareAccelerated="true">
-                  <activity android:name=".MainActivity" android:exported="true">
+              <application
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+                  android:label="همیار آب"
+                  android:hardwareAccelerated="true">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
                       <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
                   </activity>
               </application>
           </manifest>
           EOF
+
           cat > app/src/main/java/com/hamyarab/app/MainActivity.kt <<'EOF'
           package com.hamyarab.app
+
           import android.app.Activity
           import android.os.Bundle
           import android.webkit.WebView
           import android.webkit.WebViewClient
+
           class MainActivity : Activity() {
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
